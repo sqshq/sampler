@@ -58,16 +58,21 @@ func (s *Sampler) sample(item *Item, options config.Options) {
 
 	val, err := item.nextValue(s.variables)
 
-	if len(val) > 0 {
-		sample := &Sample{Label: item.label, Value: val, Color: item.color}
-		s.consumer.SampleChannel <- sample
-		s.triggersChannel <- sample
-	} else if err != nil {
+	if err != nil {
 		s.consumer.AlertChannel <- &Alert{
 			Title:       "Sampling failure",
 			Text:        getErrorMessage(err),
 			Color:       item.color,
 			Recoverable: true,
+		}
+		return
+	}
+
+	if len(val) > 0 || s.consumer.AcceptEmptySamples {
+		sample := &Sample{Label: item.label, Value: val, Color: item.color}
+		s.consumer.SampleChannel <- sample
+		if len(val) > 0 {
+			s.triggersChannel <- sample
 		}
 	}
 }

@@ -31,6 +31,7 @@ func NewTextBox(c config.TextBoxConfig, palette console.Palette) *TextBox {
 		Consumer: data.NewConsumer(),
 		style:    ui.NewStyle(*color),
 	}
+	box.AcceptEmptySamples = true
 
 	go func() {
 		for {

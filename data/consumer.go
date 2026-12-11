@@ -10,6 +10,8 @@ type Consumer struct {
 	AlertChannel   chan *Alert
 	CommandChannel chan *Command
 	Alert          *Alert
+
+	AcceptEmptySamples bool
 }
 
 func (c *Consumer) HandleConsumeSuccess() {
